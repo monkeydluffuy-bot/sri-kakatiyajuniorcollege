@@ -11,6 +11,7 @@ import Footer from "./components/Footer";
 import CampusInteractiveDock from "./components/CampusInteractiveDock";
 import { motion, AnimatePresence } from "motion/react";
 import { GraduationCap, ArrowUp, HelpCircle, PhoneCall, HeartHandshake } from "lucide-react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>("home");
@@ -170,6 +171,9 @@ export default function App() {
 
       {/* Collegiate Footer Links & Addresses */}
       <Footer setActiveTab={setActiveTab} />
+
+      {/* Vercel Speed Insights */}
+      <SpeedInsights />
     </div>
   );
 }
