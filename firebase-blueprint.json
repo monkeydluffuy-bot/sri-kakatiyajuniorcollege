@@ -1,0 +1,29 @@
+{
+  "entities": {
+    "Admission": {
+      "title": "Admission",
+      "description": "Form submission records for students applying to Kakatiya Junior College.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "description": "Unique auto-generated tracking code." },
+        "studentName": { "type": "string", "description": "Legal name of the applicant student." },
+        "parentName": { "type": "string", "description": "Legal name of the parent or guardian." },
+        "stream": { "type": "string", "enum": ["MPC", "BPC", "MEC", "CEC"], "description": "Subject combination stream select." },
+        "email": { "type": "string", "format": "email", "description": "Contact email address of student/parent." },
+        "phone": { "type": "string", "description": "Contact telephone or Mobile digits." },
+        "tenthPercentage": { "type": "number", "description": "Marks or grade percentage obtained in 10th class board." },
+        "status": { "type": "string", "description": "Current enrollment workflow state." },
+        "submitDate": { "type": "string", "format": "date-time", "description": "ISO timestamp of date submitted." },
+        "notes": { "type": "string", "description": "Personal remarks and scholar remarks." },
+        "userId": { "type": "string", "description": "Firebase authenticated user UID of parent or student submitter." }
+      },
+      "required": ["applicationId", "studentName", "stream", "email", "phone", "tenthPercentage", "userId"]
+    }
+  },
+  "firestore": {
+    "/admissions/{applicationId}": {
+      "schema": "Admission",
+      "description": "Main collection storing incoming applications indexed by application ID."
+    }
+  }
+}

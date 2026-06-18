@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helper for Admissions Entity
+    function isValidAdmission(data) {
+      return data.keys().hasAll(['applicationId', 'studentName', 'stream', 'email', 'phone', 'tenthPercentage', 'userId', 'status', 'submitDate']) &&
+             data.keys().size() <= 12 &&
+             data.applicationId is string && data.applicationId.size() <= 64 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+             (!data.keys().hasAny(['parentName']) || (data.parentName is string && data.parentName.size() <= 100)) &&
+             data.stream in ['MPC', 'BPC', 'MEC', 'CEC'] &&
+             data.email is string && data.email.size() <= 100 &&
+             data.phone is string && data.phone.size() <= 20 &&
+             data.tenthPercentage is number && data.tenthPercentage >= 0.0 && data.tenthPercentage <= 100.0 &&
+             data.userId == request.auth.uid &&
+             data.status is string && data.status.size() <= 50 &&
+             data.submitDate is string && data.submitDate.size() <= 50 &&
+             (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 1000));
+    }
+
+    // Admissions Resource Matched Rule Set
+    match /admissions/{applicationId} {
+      // Allow searching status if they are signed in and either submitted it or specified their email or are the system administrator
+      allow get: if isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        existing().email == request.auth.token.email ||
+        request.auth.token.email == 'akagamishanks43211234@gmal.com'
+      );
+
+      // Anyone authenticated can perform a controlled search look-up via high-level security queries or system administrator
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || 
+        resource.data.email == request.auth.token.email ||
+        request.auth.token.email == 'akagamishanks43211234@gmal.com'
+      );
+
+      // Must be authenticated and form data must match structural integrity parameters
+      allow create: if isSignedIn() && isValidId(applicationId) && isValidAdmission(incoming());
+      
+      // Admin update / delete authorization
+      allow update, delete: if isSignedIn() && request.auth.token.email == 'akagamishanks43211234@gmal.com';
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Kakatiya Junior College",
+  "description": "An ultra-modern, interactive website, student admissions application portal, and integrated parent dashboard tool with generative AI admissions support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
